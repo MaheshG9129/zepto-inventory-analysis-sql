@@ -1,108 +1,142 @@
-# Zepto SQL Data Analytics Project
+# Zepto Inventory & Pricing Analytics
 
-## Overview
+<p align="center"><strong>Retail Inventory Analysis • PostgreSQL • Advanced SQL • Power BI</strong></p>
 
-This project analyzes Zepto's product inventory dataset using SQL. The objective is to perform data cleaning, inventory analysis, pricing analysis, discount evaluation, and revenue estimation to generate actionable business insights.
+<p align="center">
+<img alt="PostgreSQL" src="https://img.shields.io/badge/Database-PostgreSQL-4169E1?logo=postgresql&logoColor=white">
+<img alt="SQL" src="https://img.shields.io/badge/Analysis-SQL-4479A1">
+<img alt="Power BI" src="https://img.shields.io/badge/Dashboard-Power%20BI-F2C811?logo=powerbi&logoColor=black">
+<img alt="Status" src="https://img.shields.io/badge/Project-In%20Progress-orange">
+</p>
 
-## Database Design
+## Project Overview
 
-A relational table named `zepto` was created to store product-level information including:
+An end-to-end retail analytics project built around a Zepto product catalogue and inventory snapshot. The goal is to turn raw product-level data into clear insights about inventory availability, pricing, discounts, and estimated inventory value.
 
-* SKU ID
-* Product Category
-* Product Name
-* MRP
-* Discount Percentage
-* Available Quantity
-* Discounted Selling Price
-* Product Weight
-* Stock Status
-  ## Project Workflow
+The project combines a reproducible PostgreSQL workflow, advanced analytical SQL, documented metric definitions, and a Power BI dashboard specification.
 
-Data Collection
-↓
-Data Cleaning
-↓
-Exploratory Analysis
-↓
-Business Insights
-↓
-Revenue & Inventory Analysis
+> **Metric clarification:** Estimated inventory value is discounted selling price × available quantity. It is a snapshot-based estimate, not actual sales revenue, recognized revenue, profit, or a forecast.
 
-## Data Cleaning Performed
+## Project Snapshot
 
-* Identified null values across all columns.
-* Removed products with invalid prices (MRP = 0).
-* Converted pricing data from paise to rupees for accurate analysis.
+| Item | Details |
+|---|---|
+| Source file | `zepto_v2.csv` |
+| Source records | 3,732 data rows |
+| Source fields | 9 |
+| Product categories | 14 |
+| Database | PostgreSQL |
+| Visualization | Power BI |
+| Project status | SQL and documentation foundation added; dashboard build pending |
 
-## Exploratory Data Analysis
+## Business Objectives
 
-The project includes:
+- Understand product and category distribution.
+- Evaluate in-stock and out-of-stock availability.
+- Compare MRP, discounted selling price, and discount percentages.
+- Estimate the value represented by available inventory.
+- Compare product value using price per gram where weight is available.
+- Identify data-quality issues that could affect business reporting.
 
-* Total product count
-* Unique category analysis
-* Stock vs out-of-stock comparison
-* Duplicate product detection
-* Product pricing validation
+## Repository Structure
 
-## Business Questions Solved
+```text
+zepto-inventory-analysis-sql/
+├── assets/
+│   └── dashboard/              # Dashboard screenshots (to be added)
+├── docs/
+│   ├── data_dictionary.md
+│   └── power_bi_dashboard_guide.md
+├── sql/
+│   ├── 01_data_setup_and_cleaning.sql
+│   └── 02_business_analysis.sql
+├── Project_Query.sql           # Original project queries
+├── zepto_schema.sql            # Original table schema
+├── zepto_v2.csv                # Source dataset
+└── README.md
+```
 
-### 1. Top 10 Best-Value Products
+## Workflow
 
-Identified products offering the highest discounts.
+1. **Source review** — inspect the CSV structure, fields, and data quality.
+2. **Staging** — load source values into a PostgreSQL staging table without overwriting the original CSV.
+3. **Cleaning & standardization** — trim text, validate numeric ranges, and convert source prices from paise to INR in an analytical view.
+4. **Exploratory analysis** — review product counts, categories, stock status, and pricing.
+5. **Advanced SQL analysis** — use CTEs, window functions, conditional aggregation, and KPI calculations.
+6. **Visualization** — build an executive overview, inventory health, and pricing/discount report in Power BI.
+7. **Communication** — document definitions, assumptions, limitations, and business observations.
 
-### 2. High MRP Products Currently Out of Stock
+## SQL Analysis
 
-Found premium products unavailable for purchase.
+| File | Purpose |
+|---|---|
+| `sql/01_data_setup_and_cleaning.sql` | Staging table, CSV import, data-quality checks, cleaned analytical view |
+| `sql/02_business_analysis.sql` | Executive KPIs, category analysis, stock health, discount ranking, value contribution, price-per-gram analysis |
 
-### 3. Estimated Revenue by Category
+### SQL concepts demonstrated
 
-Calculated potential revenue using:
-Revenue = Discounted Selling Price × Available Quantity
+- DDL and staging-table design
+- Data validation and cleaning views
+- Aggregate and conditional aggregate functions
+- CTEs and subqueries
+- Window functions: `DENSE_RANK()` and `SUM() OVER()`
+- `CASE` expressions
+- Null-safe calculations with `NULLIF()`
+- Category-level KPI analysis
 
-### 4. Premium Products with Low Discounts
+## Dashboard Plan
 
-Identified products with MRP above ₹500 but discount below 10%.
+The Power BI report is planned as three pages:
 
-### 5. Categories with Highest Average Discounts
+1. **Executive Overview** — product rows, category count, stock availability, estimated inventory value.
+2. **Inventory Health** — stock status by category, available units, estimated inventory weight.
+3. **Pricing & Discounts** — discount distribution, MRP vs selling price, price per gram, discount validation.
 
-Ranked categories based on average discount percentage.
+See [Power BI Dashboard Guide](docs/power_bi_dashboard_guide.md) for connection steps, page layout, and starter DAX measures.
 
-### 6. Best Value by Price per Gram
+## Getting Started
 
-Calculated cost efficiency of products based on weight.
+### Requirements
 
-### 7. Product Weight Segmentation
+- PostgreSQL
+- A PostgreSQL client such as pgAdmin or psql
+- Power BI Desktop for the dashboard stage
 
-Classified products into:
+### Run the SQL workflow
 
-* Low Weight
-* Medium Weight
-* Bulk Weight
+1. Clone or download this repository.
+2. Open PostgreSQL and connect to your target database.
+3. Run `sql/01_data_setup_and_cleaning.sql` from the repository root in psql. Update the CSV path in the `\copy` command if required.
+4. Review the data-quality exception queries.
+5. Run `sql/02_business_analysis.sql`.
+6. Follow the Power BI guide to build the report.
 
-### 8. Total Inventory Weight by Category
+The setup script creates objects under the `zepto_analytics` schema. It drops and recreates only its staging table, so review the script before rerunning it if you have manually modified that table.
 
-Measured inventory distribution across categories.
+## Data & Metric Notes
 
-## Key SQL Concepts Used
+- The supplied MRP and discounted selling price values are treated as paise and converted to INR by dividing by 100.
+- The source `quantity` field is retained but not used as a substitute for `availableQuantity`.
+- The cleaned view excludes invalid price rows and invalid discount/quantity/weight ranges; the staging table retains source rows for review.
+- Out-of-stock percentage is a row-level measure.
+- Average discount is a simple average across valid product rows.
+- Price-per-gram analysis excludes zero-weight rows.
 
-* DDL (CREATE TABLE)
-* DML (UPDATE, DELETE)
-* Aggregate Functions
-* GROUP BY
-* HAVING
-* CASE Statements
-* Data Cleaning Techniques
-* Business KPI Analysis
-* Sorting and Filtering
-* Revenue Estimation
+Detailed definitions are in [Data Dictionary](docs/data_dictionary.md).
 
-## Technologies Used
+## Current Deliverables & Next Steps
 
-* PostgreSQL
-* SQL
-* Data Analytics
+- [x] Repository structure and project documentation
+- [x] PostgreSQL staging and cleaning workflow
+- [x] Advanced business-analysis SQL
+- [x] Data dictionary and KPI definitions
+- [x] Power BI dashboard specification
+- [ ] Execute and validate SQL against a local PostgreSQL database
+- [ ] Build and save the Power BI .pbix report
+- [ ] Add dashboard screenshots and verified findings
 
-## Outcome
+## Author
 
-This project demonstrates practical SQL skills used in real-world retail and e-commerce analytics, including inventory management, pricing strategy analysis, discount optimization, and revenue forecasting.
+**Mahesh**
+
+This repository is a portfolio project demonstrating SQL-based data preparation, analytical thinking, and business-focused reporting.
